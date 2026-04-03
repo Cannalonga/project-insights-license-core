@@ -32,3 +32,6 @@ Thumbs.db
 # local helper scripts for ad hoc validation
 run_*.ps1
 write_*.py
+
+# supabase cli temp files
+supabase/.temp

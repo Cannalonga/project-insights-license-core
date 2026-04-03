@@ -1,0 +1,34 @@
+# environment
+.env
+.env.*
+*.env
+
+# node / deno
+node_modules
+
+# build
+dist
+build
+
+# supabase local artifacts
+.supabase
+
+# logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# local admin/test tokens
+.admin_token
+
+# validation artifacts
+*_result.json
+*_results.json
+*_output.txt
+*_inspect.json
+
+# local helper scripts for ad hoc validation
+run_*.ps1
+write_*.py

@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     return jsonResponse({
       success: true,
       code: "activation_denied",
-      data: { approved: false, reason: "rate_limited", license_status: "invalid_license" },
+      data: { approved: false, reason: "rate_limited", license_status: "invalid_license", expires_at: null },
     }, 429);
   }
 
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     return jsonResponse({
       success: true,
       code: "activation_denied",
-      data: { approved: false, reason: "invalid_license", license_status: "invalid_license" },
+      data: { approved: false, reason: "invalid_license", license_status: "invalid_license", expires_at: null },
     }, 404);
   }
 
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     return jsonResponse({
       success: true,
       code: "activation_denied",
-      data: { approved: false, reason: "expired", license_status: "expired" },
+      data: { approved: false, reason: "expired", license_status: "expired", expires_at: license.expires_at },
     });
   }
 
@@ -205,6 +205,7 @@ Deno.serve(async (req) => {
         approved: true,
         reason: "first_activation",
         license_status: "active",
+        expires_at: license.expires_at,
         activation: {
           activation_id: createdActivation.id,
           machine_fingerprint: createdActivation.machine_fingerprint,
@@ -253,6 +254,7 @@ Deno.serve(async (req) => {
         approved: true,
         reason: "already_active_same_machine",
         license_status: "active",
+        expires_at: license.expires_at,
         activation: {
           activation_id: activeActivation.id,
           machine_fingerprint: activeActivation.machine_fingerprint,
@@ -295,6 +297,6 @@ Deno.serve(async (req) => {
   return jsonResponse({
     success: true,
     code: "activation_denied",
-    data: { approved: false, reason: "license_already_bound", license_status: "active" },
+    data: { approved: false, reason: "license_already_bound", license_status: "active", expires_at: license.expires_at },
   }, 409);
 });

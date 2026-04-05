@@ -132,6 +132,7 @@ Deno.serve(async (req) => {
       state,
       reason,
       license_status: licenseStatus,
+      expires_at: license?.expires_at ?? null,
       activation,
       trusted_until: state === "valid" ? trustedUntil : null,
       next_validation_required_at: state === "valid" ? trustedUntil : null,

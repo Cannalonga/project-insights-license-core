@@ -5,9 +5,9 @@ import { jsonResponse, optionsResponse } from "../_shared/response.ts";
 import { isoNow } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return optionsResponse();
+  if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "POST") {
-    return jsonResponse({ success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
+    return jsonResponse(req, { success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
   }
 
   try {
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { reason: "unauthorized" },
     });
-    return jsonResponse({ success: false, code: "unauthorized", error: { message: "Admin token required." } }, 401);
+    return jsonResponse(req, { success: false, code: "unauthorized", error: { message: "Admin token required." } }, 401);
   }
 
   let payload: RevokeLicenseInput;
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { operation: "revoke-license", reason: "invalid_json" },
     });
-    return jsonResponse({ success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
   }
 
   if ((!payload?.license_key && !payload?.license_id) || !payload?.reason || typeof payload.reason !== "string") {
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         has_reason: Boolean(payload?.reason),
       },
     });
-    return jsonResponse({ success: false, code: "invalid_request", error: { message: "license_key or license_id and reason are required." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_request", error: { message: "license_key or license_id and reason are required." } }, 400);
   }
 
   const supabase = getAdminClient();
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
         license_key: payload.license_key ?? null,
       },
     });
-    return jsonResponse({ success: false, code: "license_not_found", error: { message: "License was not found." } }, 404);
+    return jsonResponse(req, { success: false, code: "license_not_found", error: { message: "License was not found." } }, 404);
   }
 
   let activation = null;
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "license_already_revoked",
       data: {
@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
     },
   });
 
-  return jsonResponse({
+  return jsonResponse(req, {
     success: true,
     code: "license_revoked",
     data: {

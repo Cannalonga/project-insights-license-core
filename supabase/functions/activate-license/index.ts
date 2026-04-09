@@ -8,9 +8,9 @@ const RATE_LIMIT_WINDOW_MINUTES = 5;
 const RATE_LIMIT_MAX_ATTEMPTS = 10;
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return optionsResponse();
+  if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "POST") {
-    return jsonResponse({ success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
+    return jsonResponse(req, { success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
   }
 
   let payload: ActivateLicenseInput;
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
       source: "desktop_app",
       details: { operation: "activate-license", reason: "invalid_json" },
     });
-    return jsonResponse({ success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
   }
 
   if (!payload?.license_key || !payload?.machine_fingerprint) {
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
         has_machine_fingerprint: Boolean(payload?.machine_fingerprint),
       },
     });
-    return jsonResponse({ success: false, code: "invalid_request", error: { message: "license_key and machine_fingerprint are required." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_request", error: { message: "license_key and machine_fingerprint are required." } }, 400);
   }
 
   const supabase = getAdminClient();
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_denied",
       data: { approved: false, reason: "rate_limited", license_status: "invalid_license", expires_at: null },
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_denied",
       data: { approved: false, reason: "invalid_license", license_status: "invalid_license", expires_at: null },
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_denied",
       data: { approved: false, reason: "expired", license_status: "expired", expires_at: license.expires_at },
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_denied",
       data: { approved: false, reason: license.status, license_status: license.status },
@@ -180,7 +180,7 @@ Deno.serve(async (req) => {
           reason: "activation_insert_failed",
         },
       });
-      return jsonResponse({ success: false, code: "activation_failed", error: { message: "Could not create activation." } }, 500);
+      return jsonResponse(req, { success: false, code: "activation_failed", error: { message: "Could not create activation." } }, 500);
     }
 
     await supabase.from("licenses").update({ status: "active", current_activation_id: createdActivation.id, last_validated_at: now }).eq("id", license.id);
@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_approved",
       data: {
@@ -247,7 +247,7 @@ Deno.serve(async (req) => {
       },
     });
 
-    return jsonResponse({
+    return jsonResponse(req, {
       success: true,
       code: "activation_approved",
       data: {
@@ -294,7 +294,7 @@ Deno.serve(async (req) => {
     },
   });
 
-  return jsonResponse({
+  return jsonResponse(req, {
     success: true,
     code: "activation_denied",
     data: { approved: false, reason: "license_already_bound", license_status: "active", expires_at: license.expires_at },

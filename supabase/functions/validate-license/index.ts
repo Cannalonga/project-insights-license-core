@@ -5,9 +5,9 @@ import { jsonResponse, optionsResponse } from "../_shared/response.ts";
 import { addHours, isoNow } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return optionsResponse();
+  if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "POST") {
-    return jsonResponse({ success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
+    return jsonResponse(req, { success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
   }
 
   let payload: ValidateLicenseInput;
@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
       source: "desktop_app",
       details: { operation: "validate-license", reason: "invalid_json" },
     });
-    return jsonResponse({ success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
   }
 
   if (!payload?.license_key || !payload?.machine_fingerprint) {
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         has_machine_fingerprint: Boolean(payload?.machine_fingerprint),
       },
     });
-    return jsonResponse({ success: false, code: "invalid_request", error: { message: "license_key and machine_fingerprint are required." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_request", error: { message: "license_key and machine_fingerprint are required." } }, 400);
   }
 
   const supabase = getAdminClient();
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
     },
   });
 
-  return jsonResponse({
+  return jsonResponse(req, {
     success: true,
     code: "license_validation_result",
     data: {

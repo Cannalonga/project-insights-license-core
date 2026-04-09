@@ -5,9 +5,9 @@ import { jsonResponse, optionsResponse } from "../_shared/response.ts";
 import { generateLicenseKey, isoNow } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return optionsResponse();
+  if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "POST") {
-    return jsonResponse({ success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
+    return jsonResponse(req, { success: false, code: "method_not_allowed", error: { message: "Use POST." } }, 405);
   }
 
   try {
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { reason: "unauthorized" },
     });
-    return jsonResponse({ success: false, code: "unauthorized", error: { message: "Admin token required." } }, 401);
+    return jsonResponse(req, { success: false, code: "unauthorized", error: { message: "Admin token required." } }, 401);
   }
 
   let payload: IssueLicenseInput;
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { operation: "issue-license", reason: "invalid_json" },
     });
-    return jsonResponse({ success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_json", error: { message: "Invalid JSON body." } }, 400);
   }
 
   if (!payload?.plan || typeof payload.plan !== "string") {
@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { operation: "issue-license", reason: "invalid_plan" },
     });
-    return jsonResponse({ success: false, code: "invalid_plan", error: { message: "Plan is required." } }, 400);
+    return jsonResponse(req, { success: false, code: "invalid_plan", error: { message: "Plan is required." } }, 400);
   }
 
   const supabase = getAdminClient();
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       source: "admin",
       details: { reason: "license_issue_failed", plan: payload.plan },
     });
-    return jsonResponse({ success: false, code: "license_issue_failed", error: { message: "Could not create license." } }, 500);
+    return jsonResponse(req, { success: false, code: "license_issue_failed", error: { message: "Could not create license." } }, 500);
   }
 
   await auditEventSafe({
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     },
   });
 
-  return jsonResponse({
+  return jsonResponse(req, {
     success: true,
     code: "license_issued",
     data: {
